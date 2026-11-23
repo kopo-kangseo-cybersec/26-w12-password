@@ -132,6 +132,157 @@ function initIntegratedDiagnosis() {
   const allToggleIcon = document.getElementById('allToggleIcon');
   const allToggleText = document.getElementById('allToggleText');
 
+  // CAPTCHA Modal elements
+  const captchaModal = document.getElementById('captchaModal');
+  const captchaCanvas = document.getElementById('captchaCanvas');
+  const captchaInput = document.getElementById('captchaInput');
+  const captchaError = document.getElementById('captchaError');
+  const btnRefreshCaptcha = document.getElementById('btnRefreshCaptcha');
+  const btnCancelCaptcha = document.getElementById('btnCancelCaptcha');
+  const btnSubmitCaptcha = document.getElementById('btnSubmitCaptcha');
+
+  let currentCaptchaCode = '';
+  let pendingRevealCallback = null;
+
+  function generateCaptcha() {
+    const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const buffer = new Uint8Array(5);
+    window.crypto.getRandomValues(buffer);
+
+    let code = '';
+    for (let i = 0; i < 5; i++) {
+      code += chars[buffer[i] % chars.length];
+    }
+    currentCaptchaCode = code;
+
+    drawCaptcha(code);
+    if (captchaInput) {
+      captchaInput.value = '';
+      setTimeout(() => captchaInput.focus(), 50);
+    }
+    if (captchaError) {
+      captchaError.classList.add('hidden');
+      captchaError.textContent = '';
+    }
+  }
+
+  function drawCaptcha(code) {
+    if (!captchaCanvas) return;
+    const ctx = captchaCanvas.getContext('2d');
+    const width = captchaCanvas.width;
+    const height = captchaCanvas.height;
+
+    // Background
+    ctx.fillStyle = '#0b1120';
+    ctx.fillRect(0, 0, width, height);
+
+    // Random background noise lines
+    const lineBuffer = new Uint8Array(12);
+    window.crypto.getRandomValues(lineBuffer);
+    for (let i = 0; i < 4; i++) {
+      ctx.strokeStyle = `rgba(${100 + lineBuffer[i * 3]}, ${100 + lineBuffer[i * 3 + 1]}, ${180 + (lineBuffer[i * 3 + 2] % 75)}, 0.35)`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(lineBuffer[i * 3] % width, lineBuffer[i * 3 + 1] % height);
+      ctx.lineTo(width - (lineBuffer[i * 3 + 2] % width), height - (lineBuffer[i * 3] % height));
+      ctx.stroke();
+    }
+
+    // Random noise dots
+    const dotBuffer = new Uint8Array(30);
+    window.crypto.getRandomValues(dotBuffer);
+    for (let i = 0; i < 15; i++) {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.4)';
+      ctx.beginPath();
+      ctx.arc(dotBuffer[i * 2] % width, dotBuffer[i * 2 + 1] % height, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Render characters with distortion
+    const angleBuffer = new Uint8Array(5);
+    window.crypto.getRandomValues(angleBuffer);
+
+    ctx.font = 'bold 28px Consolas, monospace';
+    ctx.textBaseline = 'middle';
+
+    const charSpacing = (width - 40) / 5;
+    for (let i = 0; i < 5; i++) {
+      const char = code[i];
+      const angle = ((angleBuffer[i] % 40) - 20) * (Math.PI / 180);
+      const x = 24 + i * charSpacing;
+      const y = height / 2 + ((angleBuffer[i] % 10) - 5);
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.fillStyle = (i % 2 === 0) ? '#38bdf8' : '#34d399';
+      ctx.shadowColor = 'rgba(56, 189, 248, 0.5)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(char, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function requireCaptchaBeforeReveal(onSuccess) {
+    pendingRevealCallback = onSuccess;
+    if (captchaModal) {
+      captchaModal.classList.remove('hidden');
+      generateCaptcha();
+    }
+  }
+
+  function closeCaptchaModal() {
+    if (captchaModal) {
+      captchaModal.classList.add('hidden');
+    }
+    pendingRevealCallback = null;
+  }
+
+  if (btnRefreshCaptcha) {
+    btnRefreshCaptcha.addEventListener('click', generateCaptcha);
+  }
+
+  if (btnCancelCaptcha) {
+    btnCancelCaptcha.addEventListener('click', closeCaptchaModal);
+  }
+
+  const handleCaptchaSubmit = () => {
+    const entered = (captchaInput ? captchaInput.value : '').trim().toUpperCase();
+    if (!entered) {
+      if (captchaError) {
+        captchaError.textContent = '인증 코드를 입력해주세요.';
+        captchaError.classList.remove('hidden');
+      }
+      return;
+    }
+
+    if (entered === currentCaptchaCode) {
+      const callback = pendingRevealCallback;
+      closeCaptchaModal();
+      if (callback) callback();
+      showToast('✅ 보안 인증 성공: 요청한 암호화 정보가 표시되었습니다.', 'success', 2500);
+    } else {
+      if (captchaError) {
+        captchaError.textContent = '❌ 인증 코드가 일치하지 않습니다. 다시 입력해주세요.';
+        captchaError.classList.remove('hidden');
+      }
+      generateCaptcha();
+    }
+  };
+
+  if (btnSubmitCaptcha) {
+    btnSubmitCaptcha.addEventListener('click', handleCaptchaSubmit);
+  }
+
+  if (captchaInput) {
+    captchaInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleCaptchaSubmit();
+      }
+    });
+  }
+
   const resultCard = document.getElementById('resultCard');
   const resultIcon = document.getElementById('resultIcon');
   const resultTitle = document.getElementById('resultTitle');
@@ -255,9 +406,17 @@ function initIntegratedDiagnosis() {
       showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
       return;
     }
-    isHashVisible = !isHashVisible;
-    renderHashDisplay();
-    updateAllToggleState();
+    if (!isHashVisible) {
+      requireCaptchaBeforeReveal(() => {
+        isHashVisible = true;
+        renderHashDisplay();
+        updateAllToggleState();
+      });
+    } else {
+      isHashVisible = false;
+      renderHashDisplay();
+      updateAllToggleState();
+    }
   };
 
   const togglePrefixMask = () => {
@@ -265,9 +424,17 @@ function initIntegratedDiagnosis() {
       showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
       return;
     }
-    isPrefixVisible = !isPrefixVisible;
-    renderPrefixDisplay();
-    updateAllToggleState();
+    if (!isPrefixVisible) {
+      requireCaptchaBeforeReveal(() => {
+        isPrefixVisible = true;
+        renderPrefixDisplay();
+        updateAllToggleState();
+      });
+    } else {
+      isPrefixVisible = false;
+      renderPrefixDisplay();
+      updateAllToggleState();
+    }
   };
 
   const toggleSuffixMask = () => {
@@ -275,9 +442,17 @@ function initIntegratedDiagnosis() {
       showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
       return;
     }
-    isSuffixVisible = !isSuffixVisible;
-    renderSuffixDisplay();
-    updateAllToggleState();
+    if (!isSuffixVisible) {
+      requireCaptchaBeforeReveal(() => {
+        isSuffixVisible = true;
+        renderSuffixDisplay();
+        updateAllToggleState();
+      });
+    } else {
+      isSuffixVisible = false;
+      renderSuffixDisplay();
+      updateAllToggleState();
+    }
   };
 
   const toggleAllMask = () => {
@@ -285,12 +460,21 @@ function initIntegratedDiagnosis() {
       showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
       return;
     }
-    const targetState = !(isHashVisible && isPrefixVisible && isSuffixVisible);
-    isHashVisible = targetState;
-    isPrefixVisible = targetState;
-    isSuffixVisible = targetState;
-    renderAllPipelineDisplays();
-    showToast(targetState ? '파이프라인 단계가 모두 표시되었습니다.' : '파이프라인 단계가 모두 마스킹되었습니다.', 'info', 1800);
+    const anyHidden = !isHashVisible || !isPrefixVisible || !isSuffixVisible;
+    if (anyHidden) {
+      requireCaptchaBeforeReveal(() => {
+        isHashVisible = true;
+        isPrefixVisible = true;
+        isSuffixVisible = true;
+        renderAllPipelineDisplays();
+      });
+    } else {
+      isHashVisible = false;
+      isPrefixVisible = false;
+      isSuffixVisible = false;
+      renderAllPipelineDisplays();
+      showToast('파이프라인 단계가 모두 마스킹되었습니다.', 'info', 1800);
+    }
   };
 
   if (btnToggleHashMask) btnToggleHashMask.addEventListener('click', toggleHashMask);
@@ -595,6 +779,13 @@ function analyzePasswordStrength(password) {
 
   // Recommendations
   const recommendations = [];
+
+  // XSS & SQL Injection pattern defense check & feedback
+  const hasInjectionPayload = /(?:<script|SELECT\s+|UNION\s+|DROP\s+TABLE|--|\bOR\s+['"]?1['"]?\s*=\s*['"]?1|javascript:|onerror=|onload=|<svg|<img)/i.test(password);
+  if (hasInjectionPayload) {
+    recommendations.push('🛡️ 주입(XSS/SQLi) 패턴 방어: 입력된 특수문자는 브라우저 메모리 상에서 안전한 순수 문자열 리터럴로만 취급되며, HTML이나 SQL 명령어로 절대 파싱·실행되지 않고 무력화됩니다.');
+  }
+
   if (len < 8) {
     recommendations.push('비밀번호 길이를 최소 8자(권장 12자 이상)로 늘려주세요.');
   } else if (len < 12) {
@@ -902,11 +1093,12 @@ async function calculateSHA1(message) {
 }
 
 function escapeHtml(str) {
-  return str.replace(/[&<>'"]/g, tag => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    "'": '&#39;',
-    '"': '&quot;'
-  }[tag] || tag));
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/`/g, '&#96;');
 }

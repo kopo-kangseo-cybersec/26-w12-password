@@ -934,11 +934,55 @@ body {
   color: var(--text-primary);
 }
 
-.pipeline-flow {
-  display: grid;
-  grid-template-columns: 1fr auto 1.2fr auto 1.4fr auto 1.4fr;
+.pipeline-flow-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+
+.pipeline-flow-vertical .flow-step {
+  width: 100%;
+  padding: 14px 16px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: var(--transition);
+}
+
+.pipeline-flow-vertical .flow-step:hover {
+  border-color: var(--border-focus);
+}
+
+.pipeline-flow-vertical .flow-step.highlight-step {
+  border-color: rgba(6, 182, 212, 0.6);
+  background: rgba(6, 182, 212, 0.08);
+}
+
+.step-badge-scope {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent-emerald);
+}
+
+.flow-connector {
+  display: flex;
+  justify-content: center;
   align-items: center;
-  gap: 8px;
+  height: 22px;
+  position: relative;
+}
+
+.flow-arrow-down {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--primary);
+  opacity: 0.7;
+  line-height: 1;
 }
 
 .flow-step {
@@ -1323,6 +1367,113 @@ body {
   .generated-actions {
     justify-content: flex-end;
   }
+}
+
+/* CAPTCHA / Security Verification Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  max-width: 480px;
+  width: 100%;
+  box-shadow: var(--shadow-lg);
+  padding: 28px;
+  animation: modalScaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalScaleUp {
+  from { opacity: 0; transform: scale(0.95) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-header {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.modal-icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background: rgba(59, 130, 246, 0.15);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.modal-header h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.modal-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.modal-body {
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.captcha-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.captcha-canvas {
+  background-color: #0b1120;
+  border: 1px solid #1e293b;
+  border-radius: var(--radius-sm);
+  display: block;
+}
+
+.captcha-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.captcha-error-msg {
+  color: #ef4444;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
 .hidden {
