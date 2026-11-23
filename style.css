@@ -1153,6 +1153,50 @@ body {
   color: #ef4444;
 }
 
+.masked-code-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-card);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--accent-cyan);
+  cursor: pointer;
+  user-select: none;
+  transition: var(--transition);
+  vertical-align: middle;
+}
+
+.masked-code-token:hover {
+  border-color: var(--primary);
+  background-color: var(--bg-card-hover);
+}
+
+.btn-token-verify {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transition: var(--transition);
+}
+
+.btn-token-verify:hover {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
 /* Privacy & Guide Tab */
 .guide-section {
   position: relative;

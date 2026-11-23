@@ -297,6 +297,43 @@ function initIntegratedDiagnosis() {
   let isHashVisible = false;
   let isPrefixVisible = false;
   let isSuffixVisible = false;
+  let isResultPrefixVisible = false;
+
+  function buildResultPrefixTokenHtml() {
+    const text = isResultPrefixVisible ? currentPrefix : '•••••';
+    const btnLabel = isResultPrefixVisible ? '🔒 가리기' : '👁️ 확인';
+    return `<span class="masked-code-token" id="resultPrefixToken" title="클릭하여 접두사 확인"><span id="resultPrefixSpan">${text}</span> <button type="button" class="btn-token-verify" id="btnRevealResultPrefix">${btnLabel}</button></span>`;
+  }
+
+  function attachResultPrefixToggle() {
+    const btn = document.getElementById('btnRevealResultPrefix');
+    const token = document.getElementById('resultPrefixToken');
+    const span = document.getElementById('resultPrefixSpan');
+    if (!btn || !token || !span) return;
+
+    const handleToggle = () => {
+      if (!currentPrefix) return;
+      if (!isResultPrefixVisible) {
+        requireCaptchaBeforeReveal(() => {
+          isResultPrefixVisible = true;
+          span.textContent = currentPrefix;
+          span.style.letterSpacing = 'normal';
+          btn.textContent = '🔒 가리기';
+        });
+      } else {
+        isResultPrefixVisible = false;
+        span.textContent = '•••••';
+        span.style.letterSpacing = '0.15em';
+        btn.textContent = '👁️ 확인';
+      }
+    };
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleToggle();
+    });
+    token.addEventListener('click', handleToggle);
+  }
 
   function renderHashDisplay() {
     if (!currentHash) {
@@ -387,6 +424,7 @@ function initIntegratedDiagnosis() {
   }
 
   function resetBreachResultCard() {
+    isResultPrefixVisible = false;
     if (!resultCard) return;
     resultCard.className = 'result-card ready';
     if (resultIcon) resultIcon.textContent = '🔍';
@@ -603,10 +641,13 @@ function initIntegratedDiagnosis() {
         resultBody.innerHTML = `
           <p>Have I Been Pwned 데이터베이스에 총 <strong class="breach-count-highlight">${breachCount.toLocaleString()}회</strong> 노출되었습니다.</p>
           <p style="margin-top: 8px;"><strong>권장 조치:</strong> 이 비밀번호는 이미 해커들의 사전 공격 목록에 존재합니다. 절대 사용하지 마세요!</p>
-          <div style="margin-top: 10px; font-size: 0.82rem; color: var(--text-secondary);">
-            API 전송 주소: <code>https://api.pwnedpasswords.com/range/${prefix}</code> (오직 앞 5글자만 전송)
+          <div style="margin-top: 10px; font-size: 0.82rem; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <span>API 전송 주소: <code>https://api.pwnedpasswords.com/range/</code></span>
+            ${buildResultPrefixTokenHtml()}
+            <span>(오직 앞 5글자만 전송)</span>
           </div>
         `;
+        attachResultPrefixToggle();
         showToast(`⚠️ 유출 이력 감지: ${breachCount.toLocaleString()}회 노출`, 'warning', 4000);
       } else {
         resultCard.className = 'result-card safe';
@@ -614,11 +655,16 @@ function initIntegratedDiagnosis() {
         resultTitle.textContent = '안전: 유출 이력이 발견되지 않았습니다.';
         resultSubtitle.textContent = 'Have I Been Pwned 9억+ 개 유출 DB에 등록되어 있지 않습니다.';
         resultBody.innerHTML = `
-          <p>해시 접두사(<code>${prefix}</code>) 그룹의 수백 개 후보군 중 일치하는 접미사가 브라우저 로컬 대조 결과 없습니다.</p>
+          <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+            <span>해시 접두사(</span>
+            ${buildResultPrefixTokenHtml()}
+            <span>) 그룹의 수백 개 후보군 중 일치하는 접미사가 브라우저 로컬 대조 결과 없습니다.</span>
+          </div>
           <p style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted);">
             ※ 과거 유출 이력이 없음을 의미하며, 신규 해킹 위험까지 완전히 보장하는 것은 아닙니다.
           </p>
         `;
+        attachResultPrefixToggle();
         showToast('✅ 유출 데이터베이스에서 발견되지 않았습니다.', 'success', 3000);
       }
     } catch (err) {
