@@ -358,7 +358,13 @@
 
           <!-- Live Step-by-Step k-Anonymity Visual Pipeline -->
           <div class="pipeline-container">
-            <h3 class="pipeline-title">클라이언트 내부 암호화 및 k-익명성 전송 파이프라인</h3>
+            <div class="pipeline-header-row">
+              <h3 class="pipeline-title">클라이언트 내부 암호화 및 k-익명성 전송 파이프라인</h3>
+              <button type="button" id="btnToggleAllPipeline" class="btn-micro" title="파이프라인 전체 마스킹 전환">
+                <span id="allToggleIcon">👁️</span>
+                <span id="allToggleText">전체 확인</span>
+              </button>
+            </div>
             <div class="pipeline-flow">
               <div class="flow-step">
                 <div class="step-badge">1. 로컬 입력</div>
@@ -370,19 +376,31 @@
               <div class="flow-arrow">➔</div>
 
               <div class="flow-step">
-                <div class="step-badge">2. 로컬 해시 계산</div>
+                <div class="step-header-action">
+                  <div class="step-badge">2. 로컬 해시 계산</div>
+                  <button type="button" id="btnToggleHashMask" class="btn-micro" aria-label="해시 표시/숨김">
+                    <span id="hashToggleIcon">👁️</span>
+                    <span id="hashToggleText">확인하기</span>
+                  </button>
+                </div>
                 <div class="step-label">Web Crypto SHA-1 (40자)</div>
-                <div class="step-value font-mono" id="pipeHash">계산 대기 중</div>
-                <div class="step-scope">🔒 브라우저 내부 Web Crypto API</div>
+                <div class="step-value font-mono masked-suffix-box" id="pipeHash" title="클릭하여 해시 보기/가리기">----------------------------------------</div>
+                <div class="step-scope" id="pipeHashScope">🔒 기본 마스킹 보호 중 (확인 버튼 클릭 시 표시)</div>
               </div>
 
               <div class="flow-arrow">➔</div>
 
               <div class="flow-step highlight-step">
-                <div class="step-badge">3. 최소 전송 (API)</div>
+                <div class="step-header-action">
+                  <div class="step-badge">3. 최소 전송 (API)</div>
+                  <button type="button" id="btnTogglePrefixMask" class="btn-micro" aria-label="접두사 표시/숨김">
+                    <span id="prefixToggleIcon">👁️</span>
+                    <span id="prefixToggleText">확인하기</span>
+                  </button>
+                </div>
                 <div class="step-label">접두사 (앞 5자리만 전송)</div>
-                <div class="step-value font-mono" id="pipePrefix">-----</div>
-                <div class="step-scope">🌐 GET https://api.pwnedpasswords.com/range/{prefix}</div>
+                <div class="step-value font-mono masked-suffix-box" id="pipePrefix" title="클릭하여 접두사 보기/가리기">-----</div>
+                <div class="step-scope" id="pipePrefixScope">🌐 GET https://api.pwnedpasswords.com/range/{prefix}</div>
               </div>
 
               <div class="flow-arrow">➔</div>

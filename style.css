@@ -812,10 +812,18 @@ body {
   margin-bottom: 28px;
 }
 
+.pipeline-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  gap: 12px;
+}
+
 .pipeline-title {
   font-size: 1rem;
   font-weight: 700;
-  margin-bottom: 18px;
+  margin-bottom: 0;
   color: var(--text-primary);
 }
 
