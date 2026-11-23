@@ -700,6 +700,16 @@ body {
   border-color: var(--border-focus);
 }
 
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .btn-large {
   padding: 13px 24px;
   font-size: 1rem;
