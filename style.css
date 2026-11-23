@@ -848,6 +848,43 @@ body {
   text-transform: uppercase;
 }
 
+.step-header-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-micro {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: var(--transition);
+}
+
+.btn-micro:hover {
+  color: var(--text-primary);
+  border-color: var(--primary);
+  background-color: var(--bg-card-hover);
+}
+
+.masked-suffix-box {
+  cursor: pointer;
+  user-select: none;
+  transition: var(--transition);
+}
+
+.masked-suffix-box:hover {
+  color: #7dd3fc;
+}
+
 .highlight-step .step-badge {
   color: var(--accent-cyan);
 }

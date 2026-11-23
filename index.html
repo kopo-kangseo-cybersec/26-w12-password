@@ -388,10 +388,16 @@
               <div class="flow-arrow">➔</div>
 
               <div class="flow-step">
-                <div class="step-badge">4. 로컬 접미사 대조</div>
+                <div class="step-header-action">
+                  <div class="step-badge">4. 로컬 접미사 대조</div>
+                  <button type="button" id="btnToggleSuffixMask" class="btn-micro" aria-label="해시 접미사 표시/숨김">
+                    <span id="suffixToggleIcon">👁️</span>
+                    <span id="suffixToggleText">확인하기</span>
+                  </button>
+                </div>
                 <div class="step-label">접미사 (뒤 35자리 로컬 매칭)</div>
-                <div class="step-value font-mono" id="pipeSuffix">-----------------------------------</div>
-                <div class="step-scope">🔒 브라우저에서 수신된 목록 대조</div>
+                <div class="step-value font-mono masked-suffix-box" id="pipeSuffix" title="클릭하여 접미사 보기/가리기">-----------------------------------</div>
+                <div class="step-scope" id="pipeSuffixScope">🔒 기본 마스킹 보호 중 (확인 버튼 클릭 시 표시)</div>
               </div>
             </div>
           </div>
