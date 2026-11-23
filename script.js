@@ -16,9 +16,8 @@
 document.addEventListener('DOMContentLoaded', () => {
   initTheme();
   initTabs();
-  initStrengthChecker();
+  initIntegratedDiagnosis();
   initPasswordGenerator();
-  initBreachChecker();
 });
 
 // Toast notification helper
@@ -95,9 +94,9 @@ function switchTab(tabId) {
 }
 
 // ==========================================
-// 4. Tab 1: Password Strength Checker
+// 4. Tab 1: Integrated Diagnosis (Strength + Breach)
 // ==========================================
-function initStrengthChecker() {
+function initIntegratedDiagnosis() {
   const input = document.getElementById('strengthInput');
   const toggleBtn = document.getElementById('toggleStrengthPassword');
   const strengthBar = document.getElementById('strengthBar');
@@ -105,7 +104,205 @@ function initStrengthChecker() {
   const entropyScore = document.getElementById('entropyScore');
   const crackTimeEstimate = document.getElementById('crackTimeEstimate');
   const recommendationList = document.getElementById('recommendationList');
-  const btnCheckBreach = document.getElementById('btnCheckBreachFromStrength');
+
+  const btnExecute = document.getElementById('btnExecuteBreachCheck');
+  const chkAddPadding = document.getElementById('chkAddPadding');
+
+  const pipePassword = document.getElementById('pipePassword');
+  const pipeHash = document.getElementById('pipeHash');
+  const pipePrefix = document.getElementById('pipePrefix');
+  const pipeSuffix = document.getElementById('pipeSuffix');
+
+  const btnToggleHashMask = document.getElementById('btnToggleHashMask');
+  const hashToggleIcon = document.getElementById('hashToggleIcon');
+  const hashToggleText = document.getElementById('hashToggleText');
+  const pipeHashScope = document.getElementById('pipeHashScope');
+
+  const btnTogglePrefixMask = document.getElementById('btnTogglePrefixMask');
+  const prefixToggleIcon = document.getElementById('prefixToggleIcon');
+  const prefixToggleText = document.getElementById('prefixToggleText');
+  const pipePrefixScope = document.getElementById('pipePrefixScope');
+
+  const btnToggleSuffixMask = document.getElementById('btnToggleSuffixMask');
+  const suffixToggleIcon = document.getElementById('suffixToggleIcon');
+  const suffixToggleText = document.getElementById('suffixToggleText');
+  const pipeSuffixScope = document.getElementById('pipeSuffixScope');
+
+  const btnToggleAllPipeline = document.getElementById('btnToggleAllPipeline');
+  const allToggleIcon = document.getElementById('allToggleIcon');
+  const allToggleText = document.getElementById('allToggleText');
+
+  const resultCard = document.getElementById('resultCard');
+  const resultIcon = document.getElementById('resultIcon');
+  const resultTitle = document.getElementById('resultTitle');
+  const resultSubtitle = document.getElementById('resultSubtitle');
+  const resultBody = document.getElementById('resultBody');
+
+  // Pipeline masking states (Default: all hidden/masked)
+  let currentHash = '';
+  let currentPrefix = '';
+  let currentSuffix = '';
+
+  let isHashVisible = false;
+  let isPrefixVisible = false;
+  let isSuffixVisible = false;
+
+  function renderHashDisplay() {
+    if (!currentHash) {
+      pipeHash.textContent = '----------------------------------------';
+      pipeHash.style.letterSpacing = 'normal';
+      if (pipeHashScope) pipeHashScope.textContent = '🔒 기본 마스킹 보호 중';
+      if (hashToggleText) hashToggleText.textContent = '확인';
+      if (hashToggleIcon) hashToggleIcon.textContent = '👁️';
+      return;
+    }
+
+    if (!isHashVisible) {
+      pipeHash.textContent = '•'.repeat(40);
+      pipeHash.style.letterSpacing = '0.08em';
+      if (pipeHashScope) pipeHashScope.textContent = '🔒 해시 40자리 마스킹 보호 중 (클릭 시 확인)';
+      if (hashToggleText) hashToggleText.textContent = '확인';
+      if (hashToggleIcon) hashToggleIcon.textContent = '👁️';
+    } else {
+      pipeHash.textContent = currentHash;
+      pipeHash.style.letterSpacing = 'normal';
+      if (pipeHashScope) pipeHashScope.textContent = '👁️ 로컬 계산 SHA-1 해시 40자리 (클릭 시 마스킹)';
+      if (hashToggleText) hashToggleText.textContent = '가리기';
+      if (hashToggleIcon) hashToggleIcon.textContent = '🔒';
+    }
+  }
+
+  function renderPrefixDisplay() {
+    if (!currentPrefix) {
+      pipePrefix.textContent = '-----';
+      pipePrefix.style.letterSpacing = 'normal';
+      if (pipePrefixScope) pipePrefixScope.textContent = '🌐 GET .../range/{prefix}';
+      if (prefixToggleText) prefixToggleText.textContent = '확인';
+      if (prefixToggleIcon) prefixToggleIcon.textContent = '👁️';
+      return;
+    }
+
+    if (!isPrefixVisible) {
+      pipePrefix.textContent = '•••••';
+      pipePrefix.style.letterSpacing = '0.2em';
+      if (pipePrefixScope) pipePrefixScope.textContent = '🔒 접두사 마스킹 보호 중 (클릭 시 확인)';
+      if (prefixToggleText) prefixToggleText.textContent = '확인';
+      if (prefixToggleIcon) prefixToggleIcon.textContent = '👁️';
+    } else {
+      pipePrefix.textContent = currentPrefix;
+      pipePrefix.style.letterSpacing = 'normal';
+      if (pipePrefixScope) pipePrefixScope.textContent = `🌐 GET .../range/${currentPrefix}`;
+      if (prefixToggleText) prefixToggleText.textContent = '가리기';
+      if (prefixToggleIcon) prefixToggleIcon.textContent = '🔒';
+    }
+  }
+
+  function renderSuffixDisplay() {
+    if (!currentSuffix) {
+      pipeSuffix.textContent = '-----------------------------------';
+      pipeSuffix.style.letterSpacing = 'normal';
+      if (pipeSuffixScope) pipeSuffixScope.textContent = '🔒 기본 마스킹 보호 중';
+      if (suffixToggleText) suffixToggleText.textContent = '확인';
+      if (suffixToggleIcon) suffixToggleIcon.textContent = '👁️';
+      return;
+    }
+
+    if (!isSuffixVisible) {
+      pipeSuffix.textContent = '•'.repeat(35);
+      pipeSuffix.style.letterSpacing = '0.12em';
+      if (pipeSuffixScope) pipeSuffixScope.textContent = '🔒 접미사 35자리 마스킹 보호 중 (클릭 시 확인)';
+      if (suffixToggleText) suffixToggleText.textContent = '확인';
+      if (suffixToggleIcon) suffixToggleIcon.textContent = '👁️';
+    } else {
+      pipeSuffix.textContent = currentSuffix;
+      pipeSuffix.style.letterSpacing = 'normal';
+      if (pipeSuffixScope) pipeSuffixScope.textContent = '👁️ 로컬 해시 접미사 35자리 노출 중 (클릭 시 마스킹)';
+      if (suffixToggleText) suffixToggleText.textContent = '가리기';
+      if (suffixToggleIcon) suffixToggleIcon.textContent = '🔒';
+    }
+  }
+
+  function updateAllToggleState() {
+    const allVisible = isHashVisible && isPrefixVisible && isSuffixVisible;
+    if (allToggleText) allToggleText.textContent = allVisible ? '전체 가리기' : '전체 확인';
+    if (allToggleIcon) allToggleIcon.textContent = allVisible ? '🔒' : '👁️';
+  }
+
+  function renderAllPipelineDisplays() {
+    renderHashDisplay();
+    renderPrefixDisplay();
+    renderSuffixDisplay();
+    updateAllToggleState();
+  }
+
+  function resetBreachResultCard() {
+    if (!resultCard) return;
+    resultCard.className = 'result-card ready';
+    if (resultIcon) resultIcon.textContent = '🔍';
+    if (resultTitle) resultTitle.textContent = '유출 조회 대기 중';
+    if (resultSubtitle) resultSubtitle.textContent = '비밀번호를 입력한 후 상단의 [유출 여부 확인하기] 버튼을 누르세요.';
+    if (resultBody) {
+      resultBody.innerHTML = `
+        <p class="text-sm text-muted">
+          Have I Been Pwned(HIBP) 9억+ 개 유출 DB 대조 시, 비밀번호 원문이나 전체 해시는 전송되지 않고 오직 앞 5글자만 전송됩니다.
+        </p>
+      `;
+    }
+  }
+
+  const toggleHashMask = () => {
+    if (!currentHash) {
+      showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
+      return;
+    }
+    isHashVisible = !isHashVisible;
+    renderHashDisplay();
+    updateAllToggleState();
+  };
+
+  const togglePrefixMask = () => {
+    if (!currentPrefix) {
+      showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
+      return;
+    }
+    isPrefixVisible = !isPrefixVisible;
+    renderPrefixDisplay();
+    updateAllToggleState();
+  };
+
+  const toggleSuffixMask = () => {
+    if (!currentSuffix) {
+      showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
+      return;
+    }
+    isSuffixVisible = !isSuffixVisible;
+    renderSuffixDisplay();
+    updateAllToggleState();
+  };
+
+  const toggleAllMask = () => {
+    if (!currentHash && !currentPrefix && !currentSuffix) {
+      showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
+      return;
+    }
+    const targetState = !(isHashVisible && isPrefixVisible && isSuffixVisible);
+    isHashVisible = targetState;
+    isPrefixVisible = targetState;
+    isSuffixVisible = targetState;
+    renderAllPipelineDisplays();
+    showToast(targetState ? '파이프라인 단계가 모두 표시되었습니다.' : '파이프라인 단계가 모두 마스킹되었습니다.', 'info', 1800);
+  };
+
+  if (btnToggleHashMask) btnToggleHashMask.addEventListener('click', toggleHashMask);
+  if (pipeHash) pipeHash.addEventListener('click', toggleHashMask);
+
+  if (btnTogglePrefixMask) btnTogglePrefixMask.addEventListener('click', togglePrefixMask);
+  if (pipePrefix) pipePrefix.addEventListener('click', togglePrefixMask);
+
+  if (btnToggleSuffixMask) btnToggleSuffixMask.addEventListener('click', toggleSuffixMask);
+  if (pipeSuffix) pipeSuffix.addEventListener('click', toggleSuffixMask);
+
+  if (btnToggleAllPipeline) btnToggleAllPipeline.addEventListener('click', toggleAllMask);
 
   // Toggle visibility
   toggleBtn.addEventListener('click', () => {
@@ -115,33 +312,152 @@ function initStrengthChecker() {
     toggleBtn.querySelector('.eye-hide').classList.toggle('hidden', !isPassword);
   });
 
-  // Evaluate on input
-  input.addEventListener('input', () => {
+  // Evaluate on input and update pipeline
+  input.addEventListener('input', async () => {
     const pwd = input.value;
     const analysis = analyzePasswordStrength(pwd);
 
     updateStrengthUI(analysis, strengthBar, strengthText, entropyScore, crackTimeEstimate, recommendationList);
+    btnExecute.disabled = pwd.length === 0;
 
-    // Enable/disable breach check button
-    btnCheckBreach.disabled = pwd.length === 0;
+    resetBreachResultCard();
+
+    if (!pwd) {
+      pipePassword.textContent = '••••••••';
+      currentHash = '';
+      currentPrefix = '';
+      currentSuffix = '';
+      isHashVisible = false;
+      isPrefixVisible = false;
+      isSuffixVisible = false;
+      renderAllPipelineDisplays();
+      return;
+    }
+
+    pipePassword.textContent = '•'.repeat(Math.min(pwd.length, 16));
+    const fullHash = await calculateSHA1(pwd);
+    const prefix = fullHash.substring(0, 5).toUpperCase();
+    const suffix = fullHash.substring(5).toUpperCase();
+
+    currentHash = fullHash;
+    currentPrefix = prefix;
+    currentSuffix = suffix;
+    isHashVisible = false;
+    isPrefixVisible = false;
+    isSuffixVisible = false;
+    renderAllPipelineDisplays();
   });
 
-  // Breach check button action
-  btnCheckBreach.addEventListener('click', () => {
+  // Execute breach check
+  btnExecute.addEventListener('click', async () => {
     const pwd = input.value;
-    if (!pwd) return;
-
-    // Prefill breach input and switch to breach tab
-    const breachInput = document.getElementById('breachInput');
-    if (breachInput) {
-      breachInput.value = pwd;
+    if (!pwd) {
+      showToast('유출 여부를 확인할 비밀번호를 입력해주세요.', 'warning');
+      input.focus();
+      return;
     }
-    switchTab('tab-breach');
 
-    // Automatically trigger breach check
-    const btnExecute = document.getElementById('btnExecuteBreachCheck');
-    if (btnExecute) {
-      btnExecute.click();
+    btnExecute.disabled = true;
+    btnExecute.innerHTML = `
+      <svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="2" x2="12" y2="6"></line>
+        <line x1="12" y1="18" x2="12" y2="22"></line>
+        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+        <line x1="2" y1="12" x2="6" y2="12"></line>
+        <line x1="18" y1="12" x2="22" y2="12"></line>
+        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+      </svg>
+      조회 중...
+    `;
+
+    try {
+      const fullHash = await calculateSHA1(pwd);
+      const prefix = fullHash.substring(0, 5).toUpperCase();
+      const suffix = fullHash.substring(5).toUpperCase();
+
+      pipePassword.textContent = '•'.repeat(Math.min(pwd.length, 16));
+      currentHash = fullHash;
+      currentPrefix = prefix;
+      currentSuffix = suffix;
+      renderAllPipelineDisplays();
+
+      // Transmit ONLY 5 chars to HIBP API
+      const url = `https://api.pwnedpasswords.com/range/${prefix}`;
+      const headers = {};
+      if (chkAddPadding && chkAddPadding.checked) {
+        headers['Add-Padding'] = 'true';
+      }
+
+      const response = await fetch(url, { headers });
+      if (!response.ok) {
+        throw new Error(`HIBP API 응답 실패: HTTP ${response.status}`);
+      }
+
+      const responseText = await response.text();
+      const lines = responseText.split('\n');
+      let breachCount = 0;
+      let matched = false;
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        const [itemSuffix, countStr] = line.split(':');
+        if (itemSuffix && itemSuffix.toUpperCase() === suffix) {
+          matched = true;
+          breachCount = parseInt(countStr, 10) || 0;
+          break;
+        }
+      }
+
+      if (matched && breachCount > 0) {
+        resultCard.className = 'result-card danger';
+        resultIcon.innerHTML = '⚠️';
+        resultTitle.textContent = '주의: 유출 이력이 확인되었습니다!';
+        resultSubtitle.textContent = `과거 공공 데이터 유출 사고에서 유출된 기록이 있습니다.`;
+        resultBody.innerHTML = `
+          <p>Have I Been Pwned 데이터베이스에 총 <strong class="breach-count-highlight">${breachCount.toLocaleString()}회</strong> 노출되었습니다.</p>
+          <p style="margin-top: 8px;"><strong>권장 조치:</strong> 이 비밀번호는 이미 해커들의 사전 공격 목록에 존재합니다. 절대 사용하지 마세요!</p>
+          <div style="margin-top: 10px; font-size: 0.82rem; color: var(--text-secondary);">
+            API 전송 주소: <code>https://api.pwnedpasswords.com/range/${prefix}</code> (오직 앞 5글자만 전송)
+          </div>
+        `;
+        showToast(`⚠️ 유출 이력 감지: ${breachCount.toLocaleString()}회 노출`, 'warning', 4000);
+      } else {
+        resultCard.className = 'result-card safe';
+        resultIcon.innerHTML = '🛡️';
+        resultTitle.textContent = '안전: 유출 이력이 발견되지 않았습니다.';
+        resultSubtitle.textContent = 'Have I Been Pwned 9억+ 개 유출 DB에 등록되어 있지 않습니다.';
+        resultBody.innerHTML = `
+          <p>해시 접두사(<code>${prefix}</code>) 그룹의 수백 개 후보군 중 일치하는 접미사가 브라우저 로컬 대조 결과 없습니다.</p>
+          <p style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted);">
+            ※ 과거 유출 이력이 없음을 의미하며, 신규 해킹 위험까지 완전히 보장하는 것은 아닙니다.
+          </p>
+        `;
+        showToast('✅ 유출 데이터베이스에서 발견되지 않았습니다.', 'success', 3000);
+      }
+    } catch (err) {
+      resultCard.className = 'result-card error';
+      resultIcon.innerHTML = '❌';
+      resultTitle.textContent = '조회 중 오류가 발생했습니다.';
+      resultSubtitle.textContent = '네트워크 연결 상태를 확인하고 다시 시도해주세요.';
+      resultBody.innerHTML = `
+        <p>오류 원인: ${escapeHtml(err.message)}</p>
+        <p style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted);">
+          ※ 보안 원칙에 따라 네트워크 장애 발생 시 임의로 '안전'하다고 보고하지 않습니다.
+        </p>
+      `;
+      showToast('API 요청 중 오류가 발생했습니다.', 'warning');
+    } finally {
+      btnExecute.disabled = false;
+      btnExecute.innerHTML = `
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        유출 여부 확인하기 (k-익명성)
+      `;
     }
   });
 }
@@ -424,7 +740,6 @@ function initPasswordGenerator() {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(pwd);
       } else {
-        // Fallback for non-https contexts
         const textarea = document.createElement('textarea');
         textarea.value = pwd;
         textarea.style.position = 'fixed';
@@ -443,16 +758,17 @@ function initPasswordGenerator() {
     }
   });
 
-  // Test generated password breach
+  // Test generated password breach & strength together
   btnTestBreach.addEventListener('click', () => {
     const pwd = generatedPasswordEl.textContent;
     if (!pwd || pwd === '생성 버튼을 누르세요') return;
 
-    const breachInput = document.getElementById('breachInput');
-    if (breachInput) {
-      breachInput.value = pwd;
+    const strengthInput = document.getElementById('strengthInput');
+    if (strengthInput) {
+      strengthInput.value = pwd;
+      strengthInput.dispatchEvent(new Event('input'));
     }
-    switchTab('tab-breach');
+    switchTab('tab-strength');
 
     const btnExecute = document.getElementById('btnExecuteBreachCheck');
     if (btnExecute) {
@@ -570,358 +886,6 @@ function cryptoShuffleArray(arr) {
     arr[i] = arr[randIndex];
     arr[randIndex] = temp;
   }
-}
-
-// ==========================================
-// 6. Tab 3: Password Breach Checker (k-Anonymity)
-// ==========================================
-function initBreachChecker() {
-  const breachInput = document.getElementById('breachInput');
-  const toggleBtn = document.getElementById('toggleBreachPassword');
-  const btnExecute = document.getElementById('btnExecuteBreachCheck');
-  const chkAddPadding = document.getElementById('chkAddPadding');
-
-  const pipePassword = document.getElementById('pipePassword');
-  const pipeHash = document.getElementById('pipeHash');
-  const pipePrefix = document.getElementById('pipePrefix');
-  const pipeSuffix = document.getElementById('pipeSuffix');
-
-  const btnToggleHashMask = document.getElementById('btnToggleHashMask');
-  const hashToggleIcon = document.getElementById('hashToggleIcon');
-  const hashToggleText = document.getElementById('hashToggleText');
-  const pipeHashScope = document.getElementById('pipeHashScope');
-
-  const btnTogglePrefixMask = document.getElementById('btnTogglePrefixMask');
-  const prefixToggleIcon = document.getElementById('prefixToggleIcon');
-  const prefixToggleText = document.getElementById('prefixToggleText');
-  const pipePrefixScope = document.getElementById('pipePrefixScope');
-
-  const btnToggleSuffixMask = document.getElementById('btnToggleSuffixMask');
-  const suffixToggleIcon = document.getElementById('suffixToggleIcon');
-  const suffixToggleText = document.getElementById('suffixToggleText');
-  const pipeSuffixScope = document.getElementById('pipeSuffixScope');
-
-  const btnToggleAllPipeline = document.getElementById('btnToggleAllPipeline');
-  const allToggleIcon = document.getElementById('allToggleIcon');
-  const allToggleText = document.getElementById('allToggleText');
-
-  const resultBox = document.getElementById('breachResultBox');
-  const resultCard = document.getElementById('resultCard');
-  const resultIcon = document.getElementById('resultIcon');
-  const resultTitle = document.getElementById('resultTitle');
-  const resultSubtitle = document.getElementById('resultSubtitle');
-  const resultBody = document.getElementById('resultBody');
-
-  // Pipeline masking states (Default: all hidden/masked)
-  let currentHash = '';
-  let currentPrefix = '';
-  let currentSuffix = '';
-
-  let isHashVisible = false;
-  let isPrefixVisible = false;
-  let isSuffixVisible = false;
-
-  function renderHashDisplay() {
-    if (!currentHash) {
-      pipeHash.textContent = '----------------------------------------';
-      pipeHash.style.letterSpacing = 'normal';
-      if (pipeHashScope) pipeHashScope.textContent = '🔒 기본 마스킹 보호 중 (확인 버튼 클릭 시 표시)';
-      if (hashToggleText) hashToggleText.textContent = '확인하기';
-      if (hashToggleIcon) hashToggleIcon.textContent = '👁️';
-      return;
-    }
-
-    if (!isHashVisible) {
-      pipeHash.textContent = '•'.repeat(40);
-      pipeHash.style.letterSpacing = '0.08em';
-      if (pipeHashScope) pipeHashScope.textContent = '🔒 해시 40자리 마스킹 보호 중 (클릭 시 확인)';
-      if (hashToggleText) hashToggleText.textContent = '확인하기';
-      if (hashToggleIcon) hashToggleIcon.textContent = '👁️';
-    } else {
-      pipeHash.textContent = currentHash;
-      pipeHash.style.letterSpacing = 'normal';
-      if (pipeHashScope) pipeHashScope.textContent = '👁️ 로컬 계산 SHA-1 해시 40자리 (클릭 시 마스킹)';
-      if (hashToggleText) hashToggleText.textContent = '가리기';
-      if (hashToggleIcon) hashToggleIcon.textContent = '🔒';
-    }
-  }
-
-  function renderPrefixDisplay() {
-    if (!currentPrefix) {
-      pipePrefix.textContent = '-----';
-      pipePrefix.style.letterSpacing = 'normal';
-      if (pipePrefixScope) pipePrefixScope.textContent = '🌐 GET https://api.pwnedpasswords.com/range/{prefix}';
-      if (prefixToggleText) prefixToggleText.textContent = '확인하기';
-      if (prefixToggleIcon) prefixToggleIcon.textContent = '👁️';
-      return;
-    }
-
-    if (!isPrefixVisible) {
-      pipePrefix.textContent = '•••••';
-      pipePrefix.style.letterSpacing = '0.2em';
-      if (pipePrefixScope) pipePrefixScope.textContent = '🔒 접두사 마스킹 보호 중 (클릭 시 확인)';
-      if (prefixToggleText) prefixToggleText.textContent = '확인하기';
-      if (prefixToggleIcon) prefixToggleIcon.textContent = '👁️';
-    } else {
-      pipePrefix.textContent = currentPrefix;
-      pipePrefix.style.letterSpacing = 'normal';
-      if (pipePrefixScope) pipePrefixScope.textContent = `🌐 GET https://api.pwnedpasswords.com/range/${currentPrefix}`;
-      if (prefixToggleText) prefixToggleText.textContent = '가리기';
-      if (prefixToggleIcon) prefixToggleIcon.textContent = '🔒';
-    }
-  }
-
-  function renderSuffixDisplay() {
-    if (!currentSuffix) {
-      pipeSuffix.textContent = '-----------------------------------';
-      pipeSuffix.style.letterSpacing = 'normal';
-      if (pipeSuffixScope) pipeSuffixScope.textContent = '🔒 기본 마스킹 보호 중 (확인 버튼 클릭 시 표시)';
-      if (suffixToggleText) suffixToggleText.textContent = '확인하기';
-      if (suffixToggleIcon) suffixToggleIcon.textContent = '👁️';
-      return;
-    }
-
-    if (!isSuffixVisible) {
-      pipeSuffix.textContent = '•'.repeat(35);
-      pipeSuffix.style.letterSpacing = '0.12em';
-      if (pipeSuffixScope) pipeSuffixScope.textContent = '🔒 접미사 35자리 마스킹 보호 중 (클릭 시 확인)';
-      if (suffixToggleText) suffixToggleText.textContent = '확인하기';
-      if (suffixToggleIcon) suffixToggleIcon.textContent = '👁️';
-    } else {
-      pipeSuffix.textContent = currentSuffix;
-      pipeSuffix.style.letterSpacing = 'normal';
-      if (pipeSuffixScope) pipeSuffixScope.textContent = '👁️ 로컬 해시 접미사 35자리 노출 중 (클릭 시 마스킹)';
-      if (suffixToggleText) suffixToggleText.textContent = '가리기';
-      if (suffixToggleIcon) suffixToggleIcon.textContent = '🔒';
-    }
-  }
-
-  function updateAllToggleState() {
-    const allVisible = isHashVisible && isPrefixVisible && isSuffixVisible;
-    if (allToggleText) allToggleText.textContent = allVisible ? '전체 가리기' : '전체 확인';
-    if (allToggleIcon) allToggleIcon.textContent = allVisible ? '🔒' : '👁️';
-  }
-
-  function renderAllPipelineDisplays() {
-    renderHashDisplay();
-    renderPrefixDisplay();
-    renderSuffixDisplay();
-    updateAllToggleState();
-  }
-
-  const toggleHashMask = () => {
-    if (!currentHash) {
-      showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
-      return;
-    }
-    isHashVisible = !isHashVisible;
-    renderHashDisplay();
-    updateAllToggleState();
-  };
-
-  const togglePrefixMask = () => {
-    if (!currentPrefix) {
-      showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
-      return;
-    }
-    isPrefixVisible = !isPrefixVisible;
-    renderPrefixDisplay();
-    updateAllToggleState();
-  };
-
-  const toggleSuffixMask = () => {
-    if (!currentSuffix) {
-      showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
-      return;
-    }
-    isSuffixVisible = !isSuffixVisible;
-    renderSuffixDisplay();
-    updateAllToggleState();
-  };
-
-  const toggleAllMask = () => {
-    if (!currentHash && !currentPrefix && !currentSuffix) {
-      showToast('먼저 확인할 비밀번호를 입력해주세요.', 'info');
-      return;
-    }
-    const targetState = !(isHashVisible && isPrefixVisible && isSuffixVisible);
-    isHashVisible = targetState;
-    isPrefixVisible = targetState;
-    isSuffixVisible = targetState;
-    renderAllPipelineDisplays();
-    showToast(targetState ? '파이프라인 단계가 모두 표시되었습니다.' : '파이프라인 단계가 모두 마스킹되었습니다.', 'info', 1800);
-  };
-
-  if (btnToggleHashMask) btnToggleHashMask.addEventListener('click', toggleHashMask);
-  if (pipeHash) pipeHash.addEventListener('click', toggleHashMask);
-
-  if (btnTogglePrefixMask) btnTogglePrefixMask.addEventListener('click', togglePrefixMask);
-  if (pipePrefix) pipePrefix.addEventListener('click', togglePrefixMask);
-
-  if (btnToggleSuffixMask) btnToggleSuffixMask.addEventListener('click', toggleSuffixMask);
-  if (pipeSuffix) pipeSuffix.addEventListener('click', toggleSuffixMask);
-
-  if (btnToggleAllPipeline) btnToggleAllPipeline.addEventListener('click', toggleAllMask);
-
-  // Toggle visibility
-  toggleBtn.addEventListener('click', () => {
-    const isPassword = breachInput.type === 'password';
-    breachInput.type = isPassword ? 'text' : 'password';
-    toggleBtn.querySelector('.eye-show').classList.toggle('hidden', isPassword);
-    toggleBtn.querySelector('.eye-hide').classList.toggle('hidden', !isPassword);
-  });
-
-  // Real-time preview of pipeline when typing (pure client-side)
-  breachInput.addEventListener('input', async () => {
-    const pwd = breachInput.value;
-    if (!pwd) {
-      pipePassword.textContent = '••••••••';
-      currentHash = '';
-      currentPrefix = '';
-      currentSuffix = '';
-      isHashVisible = false;
-      isPrefixVisible = false;
-      isSuffixVisible = false;
-      renderAllPipelineDisplays();
-      return;
-    }
-
-    pipePassword.textContent = '•'.repeat(Math.min(pwd.length, 16));
-    const fullHash = await calculateSHA1(pwd);
-    const prefix = fullHash.substring(0, 5).toUpperCase();
-    const suffix = fullHash.substring(5).toUpperCase();
-
-    currentHash = fullHash;
-    currentPrefix = prefix;
-    currentSuffix = suffix;
-    isHashVisible = false; // default masked
-    isPrefixVisible = false; // default masked
-    isSuffixVisible = false; // default masked
-    renderAllPipelineDisplays();
-  });
-
-  // Execute breach check
-  btnExecute.addEventListener('click', async () => {
-    const pwd = breachInput.value;
-    if (!pwd) {
-      showToast('유출 여부를 확인할 비밀번호를 입력해주세요.', 'warning');
-      breachInput.focus();
-      return;
-    }
-
-    btnExecute.disabled = true;
-    btnExecute.innerHTML = `
-      <svg class="spin" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <line x1="12" y1="2" x2="12" y2="6"></line>
-        <line x1="12" y1="18" x2="12" y2="22"></line>
-        <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
-        <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
-        <line x1="2" y1="12" x2="6" y2="12"></line>
-        <line x1="18" y1="12" x2="22" y2="12"></line>
-        <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
-        <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
-      </svg>
-      k-익명성 범위 조회 중...
-    `;
-
-    try {
-      // 1. Calculate SHA-1 hash locally in browser
-      const fullHash = await calculateSHA1(pwd);
-      const prefix = fullHash.substring(0, 5).toUpperCase();
-      const suffix = fullHash.substring(5).toUpperCase();
-
-      pipePassword.textContent = '•'.repeat(Math.min(pwd.length, 16));
-      currentHash = fullHash;
-      currentPrefix = prefix;
-      currentSuffix = suffix;
-      renderAllPipelineDisplays();
-
-      // 2. Transmit ONLY the 5-character prefix to HIBP API
-      const url = `https://api.pwnedpasswords.com/range/${prefix}`;
-      const headers = {};
-      if (chkAddPadding.checked) {
-        headers['Add-Padding'] = 'true';
-      }
-
-      const response = await fetch(url, { headers });
-
-      if (!response.ok) {
-        throw new Error(`HIBP API 응답 실패: HTTP ${response.status}`);
-      }
-
-      const responseText = await response.text();
-
-      // 3. Local suffix comparison inside browser (case-insensitive / uppercase)
-      const lines = responseText.split('\n');
-      let breachCount = 0;
-      let matched = false;
-
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) continue;
-
-        const [itemSuffix, countStr] = line.split(':');
-        if (itemSuffix && itemSuffix.toUpperCase() === suffix) {
-          matched = true;
-          breachCount = parseInt(countStr, 10) || 0;
-          break;
-        }
-      }
-
-      // Display result
-      resultBox.classList.remove('hidden');
-
-      if (matched && breachCount > 0) {
-        resultCard.className = 'result-card danger';
-        resultIcon.innerHTML = '⚠️';
-        resultTitle.textContent = '주의: 유출 이력이 확인되었습니다!';
-        resultSubtitle.textContent = `이 비밀번호는 과거 공공 데이터 유출 사고에서 유출된 기록이 있습니다.`;
-        resultBody.innerHTML = `
-          <p>Have I Been Pwned 데이터베이스에 총 <strong class="breach-count-highlight">${breachCount.toLocaleString()}회</strong> 노출되었습니다.</p>
-          <p style="margin-top: 8px;"><strong>권장 조치:</strong> 이 비밀번호는 이미 공격자들의 사전 공격(Dictionary Attack) 및 자격증명 스터핑(Credential Stuffing) 목록에 등재되어 있습니다. 절대 실제 계정에서 사용하지 마시고 즉시 변경하세요!</p>
-          <div style="margin-top: 12px; font-size: 0.85rem; color: var(--text-secondary);">
-            API 요청 주소: <code>https://api.pwnedpasswords.com/range/${prefix}</code> (오직 앞 5글자만 전송됨)
-          </div>
-        `;
-        showToast(`⚠️ 유출 이력 감지: ${breachCount.toLocaleString()}회 노출`, 'warning', 4000);
-      } else {
-        resultCard.className = 'result-card safe';
-        resultIcon.innerHTML = '🛡️';
-        resultTitle.textContent = '안전: 유출 이력이 발견되지 않았습니다.';
-        resultSubtitle.textContent = 'Have I Been Pwned의 9억+ 개 유출 데이터베이스에 등록되어 있지 않습니다.';
-        resultBody.innerHTML = `
-          <p>조회된 해시 접두사(<code>${prefix}</code>) 그룹의 수백 개 후보군 중 일치하는 접미사가 브라우저 로컬 대조 결과 단 1건도 발견되지 않았습니다.</p>
-          <p style="margin-top: 8px; font-size: 0.88rem; color: var(--text-muted);">
-            ※ 주의: 이 결과는 과거에 대규모로 공개 유출된 데이터베이스에 없다는 것을 의미하며, 비밀번호의 강도가 충분하지 않거나 피싱/악성코드 등에 의해 새롭게 탈취될 위험까지 보장하는 것은 아닙니다.
-          </p>
-        `;
-        showToast('✅ 유출 데이터베이스에서 발견되지 않았습니다.', 'success', 3000);
-      }
-
-    } catch (err) {
-      resultBox.classList.remove('hidden');
-      resultCard.className = 'result-card error';
-      resultIcon.innerHTML = '❌';
-      resultTitle.textContent = '조회 중 오류가 발생했습니다.';
-      resultSubtitle.textContent = '네트워크 연결 상태를 확인하고 잠시 후 다시 시도해주세요.';
-      resultBody.innerHTML = `
-        <p>오류 원인: ${escapeHtml(err.message)}</p>
-        <p style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted);">
-          ※ 보안 원칙에 따라 네트워크 장애가 발생했을 때 비밀번호를 임의로 '안전'하다고 판정하지 않습니다.
-        </p>
-      `;
-      showToast('API 요청 중 오류가 발생했습니다.', 'warning');
-    } finally {
-      btnExecute.disabled = false;
-      btnExecute.innerHTML = `
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        유출 여부 확인하기
-      `;
-    }
-  });
 }
 
 /**

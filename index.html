@@ -55,9 +55,9 @@
     <nav class="tab-navigation" role="tablist">
       <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-strength">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
         </svg>
-        강도 검사기
+        종합 보안 진단 (강도 & 유출 확인)
       </button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-generator">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -65,14 +65,6 @@
           <polyline points="8 6 2 12 8 18"></polyline>
         </svg>
         안전한 생성기
-      </button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-breach">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-          <line x1="12" y1="9" x2="12" y2="13"></line>
-          <line x1="12" y1="17" x2="12.01" y2="17"></line>
-        </svg>
-        유출 확인 (k-익명성)
       </button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-privacy">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -87,114 +79,227 @@
     <!-- Main Content Panels -->
     <main class="tab-content-container">
 
-      <!-- ==================== TAB 1: STRENGTH CHECKER ==================== -->
+      <!-- ==================== TAB 1: INTEGRATED DIAGNOSIS (STRENGTH + BREACH) ==================== -->
       <section id="tab-strength" class="tab-panel active" role="tabpanel">
         <div class="card">
           <div class="card-header">
             <div>
-              <h2>비밀번호 강도 분석</h2>
-              <p class="text-muted">실시간으로 길이, 복잡도, 문자 구성 및 취약 패턴을 브라우저에서 안전하게 분석합니다.</p>
+              <h2>비밀번호 종합 진단</h2>
+              <p class="text-muted">비밀번호를 입력하면 브라우저 내부에서 실시간 강도 분석과 k-익명성 기반 유출 여부를 한 화면에서 동시에 진단합니다.</p>
             </div>
-            <div class="privacy-pill">
-              <span class="dot-indicator"></span> 네트워크 무전송
+            <div class="header-pills">
+              <span class="privacy-pill"><span class="dot-indicator"></span> 무전송 강도 분석</span>
+              <span class="privacy-pill pill-cyan"><span class="dot-indicator dot-cyan"></span> k-익명성 유출 조회</span>
             </div>
           </div>
 
-          <div class="input-group-wrapper">
-            <label for="strengthInput" class="form-label">비밀번호 입력</label>
-            <div class="input-with-button">
-              <input type="password" id="strengthInput" class="form-control" placeholder="분석할 비밀번호를 입력하세요" autocomplete="off" spellcheck="false">
-              <button type="button" id="toggleStrengthPassword" class="btn-toggle-eye" aria-label="비밀번호 표시/숨김">
-                <svg class="eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
+          <!-- Unified Input Area -->
+          <div class="diagnosis-input-wrapper">
+            <label for="strengthInput" class="form-label">진단할 비밀번호 입력</label>
+            <div class="input-action-row">
+              <div class="input-with-button flex-1">
+                <input type="password" id="strengthInput" class="form-control" placeholder="분석할 비밀번호를 입력하세요 (예: password, Qwerty1234!)" autocomplete="off" spellcheck="false">
+                <button type="button" id="toggleStrengthPassword" class="btn-toggle-eye" aria-label="비밀번호 표시/숨김">
+                  <svg class="eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 PRECISION_TEST 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" style="display:none"></path>
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-hide hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+              <button type="button" id="btnExecuteBreachCheck" class="btn btn-primary btn-breach-action" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 </svg>
-                <svg class="eye-hide hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                  <line x1="1" y1="1" x2="23" y2="23"></line>
-                </svg>
+                유출 여부 확인하기 (k-익명성)
               </button>
             </div>
-          </div>
-
-          <!-- Strength Meter -->
-          <div class="meter-wrapper">
-            <div class="meter-labels">
-              <span class="meter-title">종합 보안 강도</span>
-              <span id="strengthText" class="strength-grade grade-none">입력 대기 중</span>
-            </div>
-            <div class="meter-bar-container">
-              <div id="strengthBar" class="meter-bar-fill width-0"></div>
-            </div>
-            <div class="meter-subinfo">
-              <span id="entropyScore">추정 엔트로피: 0 bits</span>
-              <span id="crackTimeEstimate">무차별 대입 소요 시간: -</span>
+            <div class="input-suboptions">
+              <label class="custom-checkbox text-sm">
+                <input type="checkbox" id="chkAddPadding" checked>
+                <span class="checkmark"></span>
+                <span class="label-text"><code>Add-Padding: true</code> 헤더 사용 (응답 크기 사이드채널 분석 방어)</span>
+              </label>
+              <span class="text-sm text-muted">※ 강도 평가는 무전송으로 즉각 실행되며, 유출 조회 시에도 오직 SHA-1 앞 5자리만 전송됩니다.</span>
             </div>
           </div>
 
-          <!-- Characteristics Breakdown Grid -->
-          <div class="criteria-grid">
-            <div class="criteria-item" id="crit-length">
-              <div class="criteria-icon">✕</div>
-              <div class="criteria-text">
-                <span class="crit-title">최소 길이 (8자 이상)</span>
-                <span class="crit-status" id="charLengthCount">0자</span>
-              </div>
-            </div>
-            <div class="criteria-item" id="crit-upper">
-              <div class="criteria-icon">✕</div>
-              <div class="criteria-text">
-                <span class="crit-title">영문 대문자 (A-Z)</span>
-                <span class="crit-status" id="critUpperStatus">미포함</span>
-              </div>
-            </div>
-            <div class="criteria-item" id="crit-lower">
-              <div class="criteria-icon">✕</div>
-              <div class="criteria-text">
-                <span class="crit-title">영문 소문자 (a-z)</span>
-                <span class="crit-status" id="critLowerStatus">미포함</span>
-              </div>
-            </div>
-            <div class="criteria-item" id="crit-number">
-              <div class="criteria-icon">✕</div>
-              <div class="criteria-text">
-                <span class="crit-title">숫자 (0-9)</span>
-                <span class="crit-status" id="critNumberStatus">미포함</span>
-              </div>
-            </div>
-            <div class="criteria-item" id="crit-special">
-              <div class="criteria-icon">✕</div>
-              <div class="criteria-text">
-                <span class="crit-title">특수문자 (!@#$...)</span>
-                <span class="crit-status" id="critSpecialStatus">미포함</span>
-              </div>
-            </div>
-            <div class="criteria-item" id="crit-pattern">
-              <div class="criteria-icon">✓</div>
-              <div class="criteria-text">
-                <span class="crit-title">취약 패턴 미감지</span>
-                <span class="crit-status" id="critPatternStatus">안전</span>
-              </div>
-            </div>
-          </div>
+          <!-- Twin Dashboard Grid -->
+          <div class="diagnosis-grid">
 
-          <!-- Recommendations Box -->
-          <div class="recommendations-box">
-            <h3>보안 개선 권장 사항</h3>
-            <ul id="recommendationList" class="recommendation-list">
-              <li>비밀번호를 입력하면 맞춤형 보안 피드백이 표시됩니다.</li>
-            </ul>
-          </div>
+            <!-- Left Column: Strength Evaluation -->
+            <div class="diag-column">
+              <div class="diag-section-header">
+                <h3>📊 실시간 강도 분석</h3>
+                <span class="badge-mini">로컬 즉각 평가</span>
+              </div>
 
-          <!-- Quick HIBP breach check action -->
-          <div class="strength-breach-action">
-            <button type="button" id="btnCheckBreachFromStrength" class="btn btn-primary" disabled>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-              </svg>
-              현재 비밀번호 유출 이력 조회 (k-익명성)
-            </button>
-            <span class="text-sm text-muted">※ SHA-1 앞 5자리만 전송하여 안전하게 조회합니다.</span>
+              <!-- Strength Meter -->
+              <div class="meter-wrapper">
+                <div class="meter-labels">
+                  <span class="meter-title">종합 보안 강도</span>
+                  <span id="strengthText" class="strength-grade grade-none">입력 대기 중</span>
+                </div>
+                <div class="meter-bar-container">
+                  <div id="strengthBar" class="meter-bar-fill width-0"></div>
+                </div>
+                <div class="meter-subinfo">
+                  <span id="entropyScore">추정 엔트로피: 0 bits</span>
+                  <span id="crackTimeEstimate">무차별 대입 소요 시간: -</span>
+                </div>
+              </div>
+
+              <!-- Characteristics Breakdown Grid -->
+              <div class="criteria-grid">
+                <div class="criteria-item" id="crit-length">
+                  <div class="criteria-icon">✕</div>
+                  <div class="criteria-text">
+                    <span class="crit-title">최소 길이 (8자 이상)</span>
+                    <span class="crit-status" id="charLengthCount">0자</span>
+                  </div>
+                </div>
+                <div class="criteria-item" id="crit-upper">
+                  <div class="criteria-icon">✕</div>
+                  <div class="criteria-text">
+                    <span class="crit-title">영문 대문자 (A-Z)</span>
+                    <span class="crit-status" id="critUpperStatus">미포함</span>
+                  </div>
+                </div>
+                <div class="criteria-item" id="crit-lower">
+                  <div class="criteria-icon">✕</div>
+                  <div class="criteria-text">
+                    <span class="crit-title">영문 소문자 (a-z)</span>
+                    <span class="crit-status" id="critLowerStatus">미포함</span>
+                  </div>
+                </div>
+                <div class="criteria-item" id="crit-number">
+                  <div class="criteria-icon">✕</div>
+                  <div class="criteria-text">
+                    <span class="crit-title">숫자 (0-9)</span>
+                    <span class="crit-status" id="critNumberStatus">미포함</span>
+                  </div>
+                </div>
+                <div class="criteria-item" id="crit-special">
+                  <div class="criteria-icon">✕</div>
+                  <div class="criteria-text">
+                    <span class="crit-title">특수문자 (!@#$...)</span>
+                    <span class="crit-status" id="critSpecialStatus">미포함</span>
+                  </div>
+                </div>
+                <div class="criteria-item" id="crit-pattern">
+                  <div class="criteria-icon">✓</div>
+                  <div class="criteria-text">
+                    <span class="crit-title">취약 패턴 미감지</span>
+                    <span class="crit-status" id="critPatternStatus">안전</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recommendations Box -->
+              <div class="recommendations-box">
+                <h3>보안 개선 권장 사항</h3>
+                <ul id="recommendationList" class="recommendation-list">
+                  <li>비밀번호를 입력하면 맞춤형 보안 피드백이 실시간으로 표시됩니다.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Right Column: Breach Detection & Pipeline -->
+            <div class="diag-column">
+              <div class="diag-section-header">
+                <h3>🛡️ HIBP 유출 조회 및 k-익명성</h3>
+                <span class="badge-mini pill-cyan">k-Anonymity</span>
+              </div>
+
+              <!-- Breach Result Box -->
+              <div id="breachResultBox" class="breach-result-box">
+                <div class="result-card ready" id="resultCard">
+                  <div class="result-header">
+                    <div class="result-icon-wrapper" id="resultIcon">🔍</div>
+                    <div>
+                      <h3 id="resultTitle">유출 조회 대기 중</h3>
+                      <p id="resultSubtitle" class="text-muted">비밀번호를 입력한 후 상단의 [유출 여부 확인하기] 버튼을 누르세요.</p>
+                    </div>
+                  </div>
+                  <div class="result-body" id="resultBody">
+                    <p class="text-sm text-muted">
+                      Have I Been Pwned(HIBP) 9억+ 개 유출 DB 대조 시, 비밀번호 원문이나 전체 해시는 전송되지 않고 오직 앞 5글자만 전송됩니다.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Step-by-Step k-Anonymity Visual Pipeline -->
+              <div class="pipeline-container">
+                <div class="pipeline-header-row">
+                  <h4 class="pipeline-title">암호화 및 전송 파이프라인</h4>
+                  <button type="button" id="btnToggleAllPipeline" class="btn-micro" title="파이프라인 전체 마스킹 전환">
+                    <span id="allToggleIcon">👁️</span>
+                    <span id="allToggleText">전체 확인</span>
+                  </button>
+                </div>
+                <div class="pipeline-flow">
+                  <div class="flow-step">
+                    <div class="step-badge">1. 로컬 입력</div>
+                    <div class="step-label">입력된 비밀번호</div>
+                    <div class="step-value" id="pipePassword">••••••••</div>
+                    <div class="step-scope">🔒 브라우저 메모리 (전송 0%)</div>
+                  </div>
+
+                  <div class="flow-arrow">➔</div>
+
+                  <div class="flow-step">
+                    <div class="step-header-action">
+                      <div class="step-badge">2. 해시 계산</div>
+                      <button type="button" id="btnToggleHashMask" class="btn-micro" aria-label="해시 표시/숨김">
+                        <span id="hashToggleIcon">👁️</span>
+                        <span id="hashToggleText">확인</span>
+                      </button>
+                    </div>
+                    <div class="step-label">SHA-1 (40자)</div>
+                    <div class="step-value font-mono masked-suffix-box" id="pipeHash" title="클릭하여 해시 보기/가리기">----------------------------------------</div>
+                    <div class="step-scope" id="pipeHashScope">🔒 기본 마스킹 보호 중</div>
+                  </div>
+
+                  <div class="flow-arrow">➔</div>
+
+                  <div class="flow-step highlight-step">
+                    <div class="step-header-action">
+                      <div class="step-badge">3. 최소 전송</div>
+                      <button type="button" id="btnTogglePrefixMask" class="btn-micro" aria-label="접두사 표시/숨김">
+                        <span id="prefixToggleIcon">👁️</span>
+                        <span id="prefixToggleText">확인</span>
+                      </button>
+                    </div>
+                    <div class="step-label">접두사 (앞 5자)</div>
+                    <div class="step-value font-mono masked-suffix-box" id="pipePrefix" title="클릭하여 접두사 보기/가리기">-----</div>
+                    <div class="step-scope" id="pipePrefixScope">🌐 GET .../range/{prefix}</div>
+                  </div>
+
+                  <div class="flow-arrow">➔</div>
+
+                  <div class="flow-step">
+                    <div class="step-header-action">
+                      <div class="step-badge">4. 접미사 대조</div>
+                      <button type="button" id="btnToggleSuffixMask" class="btn-micro" aria-label="해시 접미사 표시/숨김">
+                        <span id="suffixToggleIcon">👁️</span>
+                        <span id="suffixToggleText">확인</span>
+                      </button>
+                    </div>
+                    <div class="step-label">접미사 (뒤 35자)</div>
+                    <div class="step-value font-mono masked-suffix-box" id="pipeSuffix" title="클릭하여 접미사 보기/가리기">-----------------------------------</div>
+                    <div class="step-scope" id="pipeSuffixScope">🔒 기본 마스킹 보호 중</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
           </div>
         </div>
       </section>
@@ -306,137 +411,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 3: BREACH DETECTION (HIBP) ==================== -->
-      <section id="tab-breach" class="tab-panel" role="tabpanel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>HIBP 비밀번호 유출 확인 (k-익명성 기법)</h2>
-              <p class="text-muted">비밀번호 원문이나 전체 해시는 <strong>절대 전송되지 않습니다</strong>. 오직 앞 5글자 해시만 전송하여 조회합니다.</p>
-            </div>
-            <div class="privacy-pill">
-              <span class="dot-indicator"></span> k-익명성 (k-Anonymity)
-            </div>
-          </div>
-
-          <!-- Breach Search Form -->
-          <div class="breach-form">
-            <div class="input-group-wrapper">
-              <label for="breachInput" class="form-label">유출 확인할 비밀번호</label>
-              <div class="input-with-button">
-                <input type="password" id="breachInput" class="form-control" placeholder="확인할 비밀번호를 입력하세요" autocomplete="off" spellcheck="false">
-                <button type="button" id="toggleBreachPassword" class="btn-toggle-eye" aria-label="비밀번호 표시/숨김">
-                  <svg class="eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                  <svg class="eye-hide hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <!-- Optional Enhancements: Add-Padding Header Toggle (PRD 15.1) -->
-            <div class="breach-options">
-              <label class="custom-checkbox">
-                <input type="checkbox" id="chkAddPadding" checked>
-                <span class="checkmark"></span>
-                <span class="label-text"><code>Add-Padding: true</code> 헤더 사용 (응답 크기 기반 패킷 사이드채널 분석 방지)</span>
-              </label>
-            </div>
-
-            <button type="button" id="btnExecuteBreachCheck" class="btn btn-primary btn-large">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              유출 여부 확인하기
-            </button>
-          </div>
-
-          <!-- Live Step-by-Step k-Anonymity Visual Pipeline -->
-          <div class="pipeline-container">
-            <div class="pipeline-header-row">
-              <h3 class="pipeline-title">클라이언트 내부 암호화 및 k-익명성 전송 파이프라인</h3>
-              <button type="button" id="btnToggleAllPipeline" class="btn-micro" title="파이프라인 전체 마스킹 전환">
-                <span id="allToggleIcon">👁️</span>
-                <span id="allToggleText">전체 확인</span>
-              </button>
-            </div>
-            <div class="pipeline-flow">
-              <div class="flow-step">
-                <div class="step-badge">1. 로컬 입력</div>
-                <div class="step-label">입력된 비밀번호</div>
-                <div class="step-value" id="pipePassword">••••••••</div>
-                <div class="step-scope">🔒 브라우저 메모리 (외부 전송 0%)</div>
-              </div>
-
-              <div class="flow-arrow">➔</div>
-
-              <div class="flow-step">
-                <div class="step-header-action">
-                  <div class="step-badge">2. 로컬 해시 계산</div>
-                  <button type="button" id="btnToggleHashMask" class="btn-micro" aria-label="해시 표시/숨김">
-                    <span id="hashToggleIcon">👁️</span>
-                    <span id="hashToggleText">확인하기</span>
-                  </button>
-                </div>
-                <div class="step-label">Web Crypto SHA-1 (40자)</div>
-                <div class="step-value font-mono masked-suffix-box" id="pipeHash" title="클릭하여 해시 보기/가리기">----------------------------------------</div>
-                <div class="step-scope" id="pipeHashScope">🔒 기본 마스킹 보호 중 (확인 버튼 클릭 시 표시)</div>
-              </div>
-
-              <div class="flow-arrow">➔</div>
-
-              <div class="flow-step highlight-step">
-                <div class="step-header-action">
-                  <div class="step-badge">3. 최소 전송 (API)</div>
-                  <button type="button" id="btnTogglePrefixMask" class="btn-micro" aria-label="접두사 표시/숨김">
-                    <span id="prefixToggleIcon">👁️</span>
-                    <span id="prefixToggleText">확인하기</span>
-                  </button>
-                </div>
-                <div class="step-label">접두사 (앞 5자리만 전송)</div>
-                <div class="step-value font-mono masked-suffix-box" id="pipePrefix" title="클릭하여 접두사 보기/가리기">-----</div>
-                <div class="step-scope" id="pipePrefixScope">🌐 GET https://api.pwnedpasswords.com/range/{prefix}</div>
-              </div>
-
-              <div class="flow-arrow">➔</div>
-
-              <div class="flow-step">
-                <div class="step-header-action">
-                  <div class="step-badge">4. 로컬 접미사 대조</div>
-                  <button type="button" id="btnToggleSuffixMask" class="btn-micro" aria-label="해시 접미사 표시/숨김">
-                    <span id="suffixToggleIcon">👁️</span>
-                    <span id="suffixToggleText">확인하기</span>
-                  </button>
-                </div>
-                <div class="step-label">접미사 (뒤 35자리 로컬 매칭)</div>
-                <div class="step-value font-mono masked-suffix-box" id="pipeSuffix" title="클릭하여 접미사 보기/가리기">-----------------------------------</div>
-                <div class="step-scope" id="pipeSuffixScope">🔒 기본 마스킹 보호 중 (확인 버튼 클릭 시 표시)</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Breach Result Box -->
-          <div id="breachResultBox" class="breach-result-box hidden">
-            <div class="result-card" id="resultCard">
-              <div class="result-header">
-                <div class="result-icon-wrapper" id="resultIcon"></div>
-                <div>
-                  <h3 id="resultTitle">결과 확인 중...</h3>
-                  <p id="resultSubtitle" class="text-muted"></p>
-                </div>
-              </div>
-              <div class="result-body" id="resultBody"></div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 4: SECURITY PRINCIPLES & AUDIT GUIDE ==================== -->
+      <!-- ==================== TAB 3: SECURITY PRINCIPLES & AUDIT GUIDE ==================== -->
       <section id="tab-privacy" class="tab-panel" role="tabpanel">
         <div class="card">
           <div class="card-header">
