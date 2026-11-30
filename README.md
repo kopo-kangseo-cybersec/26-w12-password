@@ -22,10 +22,17 @@
 
 ## 실행 및 배포 링크
 
-- Netlify 배포 URL: 미배포 — Netlify 계정 인증 및 배포 설정 대기
+- Netlify 배포 URL: https://26-w12-password-sj.netlify.app/
 - GitHub Pages 배포 URL: https://oska0706.github.io/26-w12-password/
 - 빌드/정적 검사/테스트: `npm run build`, `npm run lint`, `npm run test` 통과
 
 ## 나만의 확장 기능
 
 유출 조회 결과와 횟수를 명확히 표시하고, 입력 비밀번호를 언제든 숨기거나 표시하는 제어를 추가했습니다. 앱은 값을 지속 저장하지 않습니다.
+
+## 배포 검증 기록 (2026-11-30)
+
+- Netlify와 GitHub Pages에서 실제 화면을 열어 주요 기능을 확인했습니다.
+- Netlify 기존 사이트를 GitHub 저장소의 `dev` 브랜치에 연결했습니다. 빌드 명령은 `npm run build`, 공개 폴더는 `dist`입니다.
+- 로컬 빌드, 정적 검사와 기존 자동 테스트를 다시 실행해 통과했습니다.
+- 두 배포에서 공개 테스트 문자열 `password`의 유출 조회가 성공했고, 생성 버튼으로 새 문자열과 강함 표시를 확인했습니다.
