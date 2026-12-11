@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Guard | Privacy-First Password Security Suite</title>
+  <meta name="description" content="In-browser k-anonymity password security checker. Real-time strength analysis, CSPRNG password generator, and HIBP breach detection.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Password Guard</h1>
+          <p class="brand-tagline" data-i18n="brand_tagline">Privacy-First Password Security Suite</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="badge badge-privacy" data-i18n="badge_privacy">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          Minimum Disclosure Principle
+        </span>
+        <button id="langToggleBtn" class="btn btn-secondary btn-sm" aria-label="Switch Language" title="Switch Language (EN / KO)">
+          🌐 <span id="currentLangLabel">KO</span>
+        </button>
+        <button id="themeToggleBtn" class="btn btn-icon" aria-label="Toggle Theme" title="Toggle Dark / Light Mode">
+          <svg class="sun-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="tab-navigation" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="tab-strength">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+        </svg>
+        <span data-i18n="tab_diagnosis">Security Diagnosis (Strength & Breach)</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-generator">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+        <span data-i18n="tab_generator">Secure Generator</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-privacy">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span data-i18n="tab_privacy">Principles & Audit Guide</span>
+      </button>
+    </nav>
+
+    <!-- Main Content Panels -->
+    <main class="tab-content-container">
+
+      <!-- ==================== TAB 1: INTEGRATED DIAGNOSIS (STRENGTH + BREACH) ==================== -->
+      <section id="tab-strength" class="tab-panel active" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 data-i18n="diag_card_title">Password Security Diagnosis</h2>
+              <p class="text-muted" data-i18n="diag_card_subtitle">Evaluate password strength locally and check breach history via k-anonymity in a unified view.</p>
+            </div>
+            <div class="header-pills">
+              <span class="privacy-pill"><span class="dot-indicator"></span> <span data-i18n="pill_local">Zero-Transmission Strength</span></span>
+              <span class="privacy-pill pill-cyan"><span class="dot-indicator dot-cyan"></span> <span data-i18n="pill_kanon">k-Anonymity Breach Check</span></span>
+            </div>
+          </div>
+
+          <!-- Unified Input Area -->
+          <div class="diagnosis-input-wrapper">
+            <label for="strengthInput" class="form-label" data-i18n="label_password_input">Enter Password to Diagnose</label>
+            <div class="input-action-row">
+              <div class="input-with-button flex-1">
+                <input type="password" id="strengthInput" class="form-control" placeholder="Enter password to analyze (e.g. password, Qwerty1234!)" autocomplete="off" spellcheck="false" data-i18n-placeholder="placeholder_password">
+                <button type="button" id="toggleStrengthPassword" class="btn-toggle-eye" aria-label="Toggle Password Visibility">
+                  <svg class="eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="eye-hide hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                </button>
+              </div>
+              <button type="button" id="btnExecuteBreachCheck" class="btn btn-primary btn-breach-action" disabled>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span data-i18n="btn_check_breach">Check Breach History (k-Anonymity)</span>
+              </button>
+            </div>
+            <div class="input-suboptions">
+              <label class="custom-checkbox text-sm">
+                <input type="checkbox" id="chkAddPadding" checked>
+                <span class="checkmark"></span>
+                <span class="label-text" data-i18n="label_add_padding">Use <code>Add-Padding: true</code> header (Mitigates response-size side-channel leaks)</span>
+              </label>
+              <span class="text-sm text-muted" data-i18n="suboption_note">※ Strength evaluation runs 100% locally in browser; breach check transmits only the first 5 SHA-1 hex characters.</span>
+            </div>
+          </div>
+
+          <!-- Twin Dashboard Grid -->
+          <div class="diagnosis-grid">
+
+            <!-- Left Column: Strength Evaluation -->
+            <div class="diag-column">
+              <div class="diag-section-header">
+                <h3 data-i18n="strength_col_title">📊 Real-Time Strength Analysis</h3>
+                <span class="badge-mini" data-i18n="badge_local_eval">Instant Local Check</span>
+              </div>
+
+              <!-- Strength Meter -->
+              <div class="meter-wrapper">
+                <div class="meter-labels">
+                  <span class="meter-title" data-i18n="meter_title">Overall Security Strength</span>
+                  <span id="strengthText" class="strength-grade grade-none" data-i18n="strength_waiting">Waiting for input</span>
+                </div>
+                <div class="meter-bar-container">
+                  <div id="strengthBar" class="meter-bar-fill width-0"></div>
+                </div>
+                <div class="meter-subinfo">
+                  <span id="entropyScore" data-i18n="entropy_init">Estimated Entropy: 0 bits</span>
+                  <span id="crackTimeEstimate" data-i18n="crack_init">Brute-force Crack Time: -</span>
+                </div>
+              </div>
+
+              <!-- Characteristics Breakdown Grid -->
+              <div class="criteria-grid">
+                <div class="criteria-item" id="crit-length">
+                  <div class="criteria-icon">✕</div>
+                  <div class="criteria-text">
+                    <span class="crit-title" data-i18n="crit_length">Min Length (8+ chars)</span>
+                    <span class="crit-status" id="charLengthCount">0 chars</span>
+                  </div>
+                </div>
+                <div class="criteria-item" id="crit-upper">
+                  <div class="criteria-icon">✕</div>
+                  <div class="criteria-text">
+                    <span class="crit-title" data-i18n="crit_upper">Uppercase (A-Z)</span>
+                    <span class="crit-status" id="critUpperStatus" data-i18n="status_missing">Missing</span>
+                  </div>
+                </div>
+                <div class="criteria-item" id="crit-lower">
+                  <div class="criteria-icon">✕</div>
+                  <div class="criteria-text">
+                    <span class="crit-title" data-i18n="crit_lower">Lowercase (a-z)</span>
+                    <span class="crit-status" id="critLowerStatus" data-i18n="status_missing">Missing</span>
+                  </div>
+                </div>
+                <div class="criteria-item" id="crit-number">
+                  <div class="criteria-icon">✕</div>
+                  <div class="criteria-text">
+                    <span class="crit-title" data-i18n="crit_number">Numbers (0-9)</span>
+                    <span class="crit-status" id="critNumberStatus" data-i18n="status_missing">Missing</span>
+                  </div>
+                </div>
+                <div class="criteria-item" id="crit-special">
+                  <div class="criteria-icon">✕</div>
+                  <div class="criteria-text">
+                    <span class="crit-title" data-i18n="crit_special">Symbols (!@#$...)</span>
+                    <span class="crit-status" id="critSpecialStatus" data-i18n="status_missing">Missing</span>
+                  </div>
+                </div>
+                <div class="criteria-item" id="crit-pattern">
+                  <div class="criteria-icon">✓</div>
+                  <div class="criteria-text">
+                    <span class="crit-title" data-i18n="crit_pattern">No Weak Patterns</span>
+                    <span class="crit-status" id="critPatternStatus" data-i18n="status_safe">Safe</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recommendations Box -->
+              <div class="recommendations-box">
+                <h3 data-i18n="rec_title">Security Recommendations</h3>
+                <ul id="recommendationList" class="recommendation-list">
+                  <li data-i18n="rec_initial">Enter a password to receive real-time customized feedback.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Right Column: Breach Detection & Pipeline -->
+            <div class="diag-column">
+              <div class="diag-section-header">
+                <h3 data-i18n="breach_col_title">🛡️ HIBP Breach Detection & k-Anonymity</h3>
+                <span class="badge-mini pill-cyan">k-Anonymity</span>
+              </div>
+
+              <!-- Breach Result Box -->
+              <div id="breachResultBox" class="breach-result-box">
+                <div class="result-card ready" id="resultCard">
+                  <div class="result-header">
+                    <div class="result-icon-wrapper" id="resultIcon">🔍</div>
+                    <div>
+                      <h3 id="resultTitle" data-i18n="res_ready_title">Awaiting Breach Check</h3>
+                      <p id="resultSubtitle" class="text-muted" data-i18n="res_ready_sub">Enter a password and click [Check Breach History] above.</p>
+                    </div>
+                  </div>
+                  <div class="result-body" id="resultBody">
+                    <p class="text-sm text-muted" data-i18n="res_ready_desc">
+                      When checking against HIBP's 900M+ breach DB, original passwords or full hashes are never transmitted—only the first 5 characters.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Step-by-Step k-Anonymity Visual Pipeline -->
+              <div class="pipeline-container">
+                <div class="pipeline-header-row">
+                  <h4 class="pipeline-title" data-i18n="pipeline_title">Encryption & Transmission Pipeline</h4>
+                  <button type="button" id="btnToggleAllPipeline" class="btn-micro" title="Toggle all pipeline masking">
+                    <span id="allToggleIcon">👁️</span>
+                    <span id="allToggleText" data-i18n="toggle_all_reveal">Reveal All</span>
+                  </button>
+                </div>
+                <div class="pipeline-flow-vertical">
+                  <div class="flow-step">
+                    <div class="step-header-action">
+                      <div class="step-badge" data-i18n="step1_badge">1. Local Input</div>
+                      <span class="step-badge-scope" data-i18n="step1_scope">🔒 In-browser memory (0% sent)</span>
+                    </div>
+                    <div class="step-label" data-i18n="step1_label">Input Password</div>
+                    <div class="step-value" id="pipePassword">••••••••</div>
+                  </div>
+
+                  <div class="flow-connector">
+                    <span class="flow-arrow-down">↓</span>
+                  </div>
+
+                  <div class="flow-step">
+                    <div class="step-header-action">
+                      <div class="step-badge" data-i18n="step2_badge">2. Local Hash Calculation</div>
+                      <button type="button" id="btnToggleHashMask" class="btn-micro" aria-label="Toggle Hash Masking">
+                        <span id="hashToggleIcon">👁️</span>
+                        <span id="hashToggleText" data-i18n="btn_verify_view">Verify</span>
+                      </button>
+                    </div>
+                    <div class="step-label" data-i18n="step2_label">Web Crypto SHA-1 (40 chars)</div>
+                    <div class="step-value font-mono masked-suffix-box" id="pipeHash" title="Click to reveal/hide hash">----------------------------------------</div>
+                    <div class="step-scope" id="pipeHashScope" data-i18n="step2_scope">🔒 Default masked (Verify to view)</div>
+                  </div>
+
+                  <div class="flow-connector">
+                    <span class="flow-arrow-down">↓</span>
+                  </div>
+
+                  <div class="flow-step highlight-step">
+                    <div class="step-header-action">
+                      <div class="step-badge" data-i18n="step3_badge">3. Minimum Transmission (API)</div>
+                      <button type="button" id="btnTogglePrefixMask" class="btn-micro" aria-label="Toggle Prefix Masking">
+                        <span id="prefixToggleIcon">👁️</span>
+                        <span id="prefixToggleText" data-i18n="btn_verify_view">Verify</span>
+                      </button>
+                    </div>
+                    <div class="step-label" data-i18n="step3_label">Prefix (First 5 chars sent externally)</div>
+                    <div class="step-value font-mono masked-suffix-box" id="pipePrefix" title="Click to reveal/hide prefix">-----</div>
+                    <div class="step-scope" id="pipePrefixScope">🌐 GET https://api.pwnedpasswords.com/range/{prefix}</div>
+                  </div>
+
+                  <div class="flow-connector">
+                    <span class="flow-arrow-down">↓</span>
+                  </div>
+
+                  <div class="flow-step">
+                    <div class="step-header-action">
+                      <div class="step-badge" data-i18n="step4_badge">4. Local Suffix Matching</div>
+                      <button type="button" id="btnToggleSuffixMask" class="btn-micro" aria-label="Toggle Suffix Masking">
+                        <span id="suffixToggleIcon">👁️</span>
+                        <span id="suffixToggleText" data-i18n="btn_verify_view">Verify</span>
+                      </button>
+                    </div>
+                    <div class="step-label" data-i18n="step4_label">Suffix (Remaining 35 chars matched locally)</div>
+                    <div class="step-value font-mono masked-suffix-box" id="pipeSuffix" title="Click to reveal/hide suffix">-----------------------------------</div>
+                    <div class="step-scope" id="pipeSuffixScope" data-i18n="step4_scope">🔒 Default masked (Verify to view)</div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SECURE GENERATOR ==================== -->
+      <section id="tab-generator" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 data-i18n="gen_card_title">Cryptographically Secure Password Generator</h2>
+              <p class="text-muted" data-i18n="gen_card_subtitle">Generates unpredictable passwords using <code>window.crypto.getRandomValues()</code> CSPRNG.</p>
+            </div>
+            <div class="privacy-pill">
+              <span class="dot-indicator"></span> <span data-i18n="pill_unbiased">Unbiased Random Sampling</span>
+            </div>
+          </div>
+
+          <!-- Generated Password Display Box -->
+          <div class="generated-display-wrapper">
+            <div class="generated-password-box">
+              <span id="generatedPassword" class="generated-text" data-i18n="gen_initial">Click Generate to create</span>
+            </div>
+            <div class="generated-actions">
+              <button type="button" id="btnCopyGenerated" class="btn btn-secondary" title="Copy to clipboard">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span data-i18n="btn_copy">Copy</span>
+              </button>
+              <button type="button" id="btnRegenerate" class="btn btn-primary" title="Generate new password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 4v6h-6"></path>
+                  <path d="M1 20v-6h6"></path>
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                </svg>
+                <span data-i18n="btn_regenerate">Regenerate</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Generator Strength Preview -->
+          <div class="gen-strength-preview">
+            <span><span data-i18n="gen_strength_label">Generated Password Strength:</span> <strong id="genStrengthText" class="grade-very-strong">Very Strong</strong></span>
+            <div class="mini-bar-container">
+              <div id="genStrengthBar" class="mini-bar-fill width-100"></div>
+            </div>
+          </div>
+
+          <!-- Generator Controls -->
+          <div class="generator-controls">
+            <!-- Length slider -->
+            <div class="control-group">
+              <div class="control-header">
+                <label for="lengthSlider" class="form-label"><span data-i18n="label_pwd_length">Password Length:</span> <strong id="lengthValueDisplay">16 chars</strong></label>
+                <span class="text-sm text-muted" data-i18n="length_hint">Recommended 16+ chars (8~64)</span>
+              </div>
+              <div class="slider-row">
+                <input type="range" id="lengthSlider" min="8" max="64" value="16" class="range-slider">
+                <input type="number" id="lengthInputNumber" min="8" max="64" value="16" class="number-input">
+              </div>
+            </div>
+
+            <!-- Character Set Toggles -->
+            <div class="options-grid">
+              <label class="custom-checkbox">
+                <input type="checkbox" id="chkUpper" checked>
+                <span class="checkmark"></span>
+                <span class="label-text" data-i18n="opt_upper">Include Uppercase (A-Z)</span>
+              </label>
+
+              <label class="custom-checkbox">
+                <input type="checkbox" id="chkLower" checked>
+                <span class="checkmark"></span>
+                <span class="label-text" data-i18n="opt_lower">Include Lowercase (a-z)</span>
+              </label>
+
+              <label class="custom-checkbox">
+                <input type="checkbox" id="chkNumbers" checked>
+                <span class="checkmark"></span>
+                <span class="label-text" data-i18n="opt_numbers">Include Numbers (0-9)</span>
+              </label>
+
+              <label class="custom-checkbox">
+                <input type="checkbox" id="chkSymbols" checked>
+                <span class="checkmark"></span>
+                <span class="label-text" data-i18n="opt_symbols">Include Symbols (!@#$%^&*...)</span>
+              </label>
+
+              <label class="custom-checkbox full-width">
+                <input type="checkbox" id="chkAvoidAmbiguous">
+                <span class="checkmark"></span>
+                <span class="label-text" data-i18n="opt_ambiguous">Exclude Ambiguous Characters (1, l, I, 0, O, o)</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Generated Password Breach Test Action -->
+          <div class="generator-breach-action">
+            <button type="button" id="btnTestGeneratedBreach" class="btn btn-outline">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span data-i18n="btn_test_gen_diag">Diagnose Generated Password (Strength & Breach)</span>
+            </button>
+            <span class="text-sm text-muted" data-i18n="test_gen_hint">Instantly inspects generated password for strength and known data breach existence.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SECURITY PRINCIPLES & AUDIT GUIDE ==================== -->
+      <section id="tab-privacy" class="tab-panel" role="tabpanel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 data-i18n="guide_card_title">Security Principles & Network Audit Guide</h2>
+              <p class="text-muted" data-i18n="guide_card_subtitle">Cryptographic principles safeguarding your passwords and how to inspect actual network traffic.</p>
+            </div>
+            <div class="privacy-pill">
+              <span class="dot-indicator"></span> <span data-i18n="pill_transparency">Transparency & Verifiability</span>
+            </div>
+          </div>
+
+          <!-- Principle 1: Zero Transmission -->
+          <div class="guide-section">
+            <div class="guide-badge" data-i18n="p1_badge">Principle 1</div>
+            <h3 data-i18n="p1_title">Zero-Transmission Principle for Strength & Generation</h3>
+            <p data-i18n="p1_desc">
+              Password strength evaluation (length, character variety, pattern analysis) and secure random generation run <strong>100% within your browser's JavaScript engine</strong>. Zero HTTP packets are generated or sent to third-party trackers or servers when typing or generating passwords.
+            </p>
+          </div>
+
+          <!-- Principle 2: k-Anonymity Model -->
+          <div class="guide-section">
+            <div class="guide-badge" data-i18n="p2_badge">Principle 2</div>
+            <h3 data-i18n="p2_title">k-Anonymity Model & The Library Analogy</h3>
+            <p data-i18n="p2_desc1">
+              Have I Been Pwned(HIBP) holds over 900 million compromised password hashes. Transmitting your original password or full hash to check breach history would expose the secret to the server.
+            </p>
+            <div class="quote-box" data-i18n="p2_analogy">
+              <strong>📚 The Library Analogy:</strong><br>
+              Instead of giving the librarian the exact title of your book, you ask: <em>"Please give me the titles of all books starting with 'P'."</em><br>
+              The librarian hands you a list of hundreds of books starting with 'P'. You search for your specific book title <strong>with your own eyes (locally in browser)</strong>.<br>
+              The librarian never knows which book you were actually looking for.
+            </div>
+          </div>
+
+          <!-- Principle 3: Cryptographic APIs -->
+          <div class="guide-section">
+            <div class="guide-badge" data-i18n="p3_badge">Principle 3</div>
+            <h3 data-i18n="p3_title">Web Crypto API vs Math.random()</h3>
+            <p data-i18n="p3_desc">
+              Standard <code>Math.random()</code> is a pseudo-random number generator (PRNG) whose internal seed can be predicted by attackers, making it unsuitable for cryptography.<br>
+              This app strictly uses <code>window.crypto.getRandomValues()</code> CSPRNG powered by hardware entropy, paired with unbiased rejection sampling.
+            </p>
+          </div>
+
+          <!-- Principle 4: k-Anonymity Limitations -->
+          <div class="guide-section">
+            <div class="guide-badge" data-i18n="p4_badge">Caution</div>
+            <h3 data-i18n="p4_title">Intrinsic Limitations of k-Anonymity (Why It's Not 100% Anonymous)</h3>
+            <p data-i18n="p4_desc">
+              While k-anonymity protects the full password and complete hash, the following information is still visible to the external server:
+            </p>
+            <ul class="styled-list">
+              <li data-i18n="p4_item1"><strong>5-char Hash Prefix:</strong> Reveals which bucket out of 1,048,576 ($16^5$) groups the password belongs to.</li>
+              <li data-i18n="p4_item2"><strong>Client IP Address & Request Time:</strong> Visible in web server access logs by virtue of TCP/IP communication.</li>
+              <li data-i18n="p4_item3"><strong>Response Size Side-Channel:</strong> Defended using the <code>Add-Padding: true</code> header to prevent response-length analysis.</li>
+            </ul>
+          </div>
+
+          <!-- DevTools Verification Tutorial -->
+          <div class="guide-section verification-box">
+            <div class="guide-badge badge-warning" data-i18n="p5_badge">Hands-On Audit</div>
+            <h3 data-i18n="p5_title">Verifying Network Requests via Browser DevTools (F12)</h3>
+            <ol class="step-list">
+              <li data-i18n="p5_step1">Press <strong>F12</strong> or <code>Ctrl + Shift + I</code> (Mac: <code>Cmd + Option + I</code>) to open Developer Tools.</li>
+              <li data-i18n="p5_step2">Navigate to the <strong>Network</strong> tab.</li>
+              <li data-i18n="p5_step3">In the filter box, type <code>pwnedpasswords</code> or <code>range</code>.</li>
+              <li data-i18n="p5_step4">Type a password and click [Check Breach History (k-Anonymity)].</li>
+              <li data-i18n="p5_step5">
+                Verify that exactly one request appears, sending only 5 hex characters:
+                <pre class="code-block">GET https://api.pwnedpasswords.com/range/5BAA6</pre>
+              </li>
+              <li data-i18n="p5_step6">Inspect Request URL, Headers, and Payload to confirm that the plaintext password and full SHA-1 hash are <strong>never transmitted</strong>.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <div class="footer-content">
+        <p data-i18n="footer_title">Cybersecurity Department Practice Project | Privacy-First Password Security Suite</p>
+        <div class="footer-links">
+          <span>Powered by <a href="https://haveibeenpwned.com/API/v3#PwnedPasswords" target="_blank" rel="noopener noreferrer">Have I Been Pwned API</a></span>
+          <span>•</span>
+          <span>Web Crypto API & k-Anonymity Model</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Security Verification / CAPTCHA Modal -->
+  <div id="captchaModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="captchaModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-icon-badge">🛡️</div>
+        <div>
+          <h3 id="captchaModalTitle" data-i18n="modal_title">Security Access Verification (CAPTCHA)</h3>
+          <p class="modal-subtitle" data-i18n="modal_subtitle">Cryptographic hashes are sensitive high-privilege data. Complete human verification to prevent automated bots/scripts.</p>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="captcha-box">
+          <canvas id="captchaCanvas" width="220" height="60" class="captcha-canvas" title="CAPTCHA Challenge"></canvas>
+          <button type="button" id="btnRefreshCaptcha" class="btn btn-secondary btn-icon" title="New CAPTCHA Code">
+            🔄
+          </button>
+        </div>
+
+        <div class="captcha-input-group">
+          <label for="captchaInput" class="form-label" data-i18n="modal_input_label">Enter the 5 characters shown in the image above:</label>
+          <input type="text" id="captchaInput" class="form-control font-mono" maxlength="6" placeholder="Enter verification code" autocomplete="off" spellcheck="false" data-i18n-placeholder="modal_input_ph">
+          <p id="captchaError" class="captcha-error-msg hidden"></p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="btnCancelCaptcha" class="btn btn-secondary" data-i18n="btn_cancel">Cancel</button>
+        <button type="button" id="btnSubmitCaptcha" class="btn btn-primary" data-i18n="btn_verify_submit">Verify & Reveal Hash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Script (Vanilla JS) -->
+  <script type="module" src="./script.js"></script>
+</body>
+</html>
